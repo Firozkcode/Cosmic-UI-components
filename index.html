@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Component Library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- GLOBAL STYLES --- */
+        :root {
+            --glow-color: #00e5ff;
+            --sidebar-width: 280px;
+            --sidebar-bg: #0f2a47;
+            --sidebar-border: #2a6a9a;
+            --text-primary: #e6f1ff;
+            --text-secondary: #88a1b9;
+            --bg-dark: #0a192f;
+            --bg-medium: #0f2a47;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 25px;
+            color: var(--glow-color);
+            text-shadow: 0 0 8px var(--glow-color);
+        }
+
+        /* --- SIDEBAR & LAYOUT --- */
+        .main-layout {
+            display: flex;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -2px;
+            height: 100%;
+            width: 3px;
+            background: var(--glow-color);
+            filter: drop-shadow(0 0 3px var(--glow-color)) drop-shadow(0 0 8px var(--glow-color));
+        }
+
+        .sidebar-header {
+            padding: 0 25px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            stroke: var(--glow-color);
+        }
+
+        .logo-text {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            font-weight: 700;
+        }
+
+        .sidebar-nav {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        
+        .sidebar-nav ul { list-style: none; }
+        
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            position: relative;
+            transition: color 0.3s ease, background-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .sidebar-nav li a:hover { color: var(--text-primary); }
+        
+        .sidebar-nav li.active > a {
+            background-color: rgba(0, 229, 255, 0.1);
+            color: var(--glow-color);
+        }
+        
+        .sidebar-nav li.active > a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background-color: var(--glow-color);
+            box-shadow: 0 0 8px var(--glow-color);
+        }
+        
+        .nav-icon { width: 22px; height: 22px; }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            padding: 40px;
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+        
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 101;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--sidebar-border);
+            color: var(--text-primary);
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+        }
+
+        /* --- COMPONENT PANE STYLING --- */
+        .component-pane { display: none; }
+        .component-pane.active { display: block; animation: fadeIn 0.5s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .preview-section {
+            background-color: var(--bg-medium);
+            border: 1px solid var(--sidebar-border);
+            padding: 40px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            flex-wrap: wrap;
+        }
+        
+        .code-section { position: relative; }
+        
+        .copy-code-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--sidebar-border);
+            border: 1px solid var(--glow-color);
+            color: var(--text-primary);
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.2s ease;
+        }
+        
+        .copy-code-btn:hover { background: var(--glow-color); color: var(--bg-dark); }
+        
+        pre {
+            background: #011627;
+            border: 1px solid var(--sidebar-border);
+            padding: 20px;
+            padding-top: 60px;
+            max-height: 500px;
+            overflow: auto;
+        }
+        
+        code { font-family: 'Courier New', Courier, monospace; font-size: 0.9em; }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; width: 100%; padding: 20px; }
+            .menu-toggle { display: flex; align-items: center; justify-content: center; }
+        }
+        
+        /* --- ALL COMPONENT STYLES --- */
+        
+        /* Buttons (used across multiple previews) */
+        .buttons-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; }
+        .btn-futuristic { --btn-color-main: #00e5ff; --btn-color-glow: #00e5ff; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 15px 30px; font-size: clamp(0.9rem, 2.5vw, 1rem); color: white; background: transparent; border: 1px solid var(--btn-color-main); cursor: pointer; transition: all 0.3s ease; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+        .btn-futuristic .btn-icon { width: 20px; height: 20px; }
+        .btn-futuristic:hover { transform: translateY(-2px); filter: brightness(1.2); }
+        .btn-remove { --btn-color-main: #ff3c7a; --btn-color-glow: #ff3c7a; background-color: rgba(255, 60, 122, 0.2); box-shadow: 0 0 10px rgba(255, 60, 122, 0.5); }
+        .btn-accept { --btn-color-main: #00f5a0; --btn-color-glow: #00f5a0; background-color: rgba(0, 245, 160, 0.15); }
+        .btn-accept::after { content: ''; position: absolute; bottom: -8px; left: 10px; right: 10px; height: 4px; background-color: var(--btn-color-main); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: all 0.3s ease; }
+        .btn-accept:hover::after { transform: translateY(2px); filter: drop-shadow(0 0 5px var(--btn-color-glow)); }
+        .btn-loading { --btn-color-main: #00aaff; --btn-color-glow: #00aaff; color: var(--btn-color-main); }
+        .btn-loading::before { content: ''; position: absolute; inset: 4px; border: 1px solid var(--btn-color-main); clip-path: inherit; }
+        .btn-loading.loading .btn-text { animation: pulse 1.5s infinite; }
+        .btn-loading .loading-spinner { display: none; }
+        .btn-loading.loading .loading-spinner { display: block; animation: spin 1s linear infinite; }
+        .btn-loading.loading .btn-icon { display: none; }
+        .btn-info { --btn-color-main: #4da6ff; background-color: rgba(77, 166, 255, 0.15); }
+        .btn-warning { --btn-color-main: #ffc107; background-color: rgba(255, 193, 7, 0.15); }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+        /* Inputs */
+        #inputs-preview .form-container, #selection-controls-preview .form-container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 30px; }
+        #inputs-preview .form-group { display: flex; flex-direction: column; gap: 10px; }
+        #inputs-preview .form-label { font-size: 0.9em; color: var(--glow-color); padding-left: 15px; opacity: 0.8; }
+        #inputs-preview .futuristic-input { background-color: #0f2a47; border: 1px solid #2a6a9a; color: #e6f1ff; font-family: 'Orbitron', sans-serif; font-size: 1em; padding: 18px 25px; transition: all 0.3s ease; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); }
+        #inputs-preview .futuristic-input:focus { outline: none; border-color: var(--glow-color); box-shadow: 0 0 10px rgba(0, 229, 255, 0.5); }
+        #inputs-preview .futuristic-input::placeholder { color: #88a1b9; opacity: 0.7; }
+        #inputs-preview .futuristic-textarea { min-height: 120px; resize: vertical; }
+
+        /* Dropdown */
+        #dropdown-preview .dropdown-container { position: relative; width: 100%; max-width: 300px; --accent-color: #d9534f; }
+        #dropdown-preview .dropdown-selected { background-color: #0f2a47; border: 1px solid #2a6a9a; color: #e6f1ff; padding: 15px 20px; cursor: pointer; transition: all 0.3s ease; position: relative; display: flex; justify-content: space-between; align-items: center; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); }
+        #dropdown-preview .dropdown-selected::before { content: ''; position: absolute; inset: 4px; top: 5px; bottom: 5px; border: 1px solid #2a6a9a; clip-path: inherit; transition: border-color 0.3s ease; }
+        #dropdown-preview .dropdown-container.open .dropdown-selected { border-color: var(--glow-color); box-shadow: 0 0 8px var(--glow-color); }
+        #dropdown-preview .dropdown-container.open .dropdown-selected::before { border-color: var(--glow-color); }
+        #dropdown-preview .dropdown-label { display: flex; align-items: center; gap: 12px; }
+        #dropdown-preview .dropdown-arrow { width: 16px; height: 16px; transition: transform 0.3s ease; }
+        #dropdown-preview .dropdown-container.open .dropdown-arrow { transform: rotate(180deg); }
+        #dropdown-preview .dropdown-options { position: absolute; top: calc(100% + 8px); left: 0; width: 100%; background-color: #0f2a47; border: 1px solid #2a6a9a; z-index: 10; list-style: none; padding: 10px; margin: 0; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s; clip-path: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 25px), calc(100% - 15px) calc(100% - 10px), calc(100% - 45px) calc(100% - 10px), calc(100% - 55px) 100%, 15px 100%, 0 calc(100% - 15px)); }
+        #dropdown-preview .dropdown-container.open .dropdown-options { opacity: 1; visibility: visible; transform: translateY(0); border-color: var(--glow-color); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        #dropdown-preview .dropdown-options li { padding: 12px 15px; cursor: pointer; transition: background-color 0.3s, color 0.3s; border-radius: 4px; display: flex; align-items: center; gap: 12px; }
+        #dropdown-preview .dropdown-options li:hover { background-color: #1c4a7e; color: var(--glow-color); }
+        #dropdown-preview .dropdown-icon { width: 20px; height: 20px; }
+        #dropdown-preview .accent-dots { position: absolute; bottom: 3px; right: 20px; display: flex; gap: 3px; }
+        #dropdown-preview .accent-dots span { width: 5px; height: 5px; background-color: var(--accent-color); }
+
+        /* Accordion */
+        #accordion-preview .accordion-container { width: 100%; max-width: 700px; display: flex; flex-direction: column; gap: 15px; }
+        #accordion-preview .accordion-item { background-color: #0f2a47; border: 1px solid #2a6a9a; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+        #accordion-preview .accordion-item.active { border-color: var(--glow-color); box-shadow: 0 0 10px var(--glow-color); }
+        #accordion-preview .accordion-header { padding: 18px 25px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; position: relative; }
+        #accordion-preview .accordion-header::before { content: ''; position: absolute; inset: 4px; border: 1px solid #2a6a9a; clip-path: inherit; transition: border-color 0.3s ease; }
+        #accordion-preview .accordion-item.active .accordion-header::before { border-color: var(--glow-color); }
+        #accordion-preview .accordion-title { display: flex; align-items: center; gap: 15px; font-size: clamp(1rem, 3vw, 1.1rem); z-index: 1; }
+        #accordion-preview .accordion-item.active .accordion-title { color: var(--glow-color); }
+        #accordion-preview .accordion-icon { width: 22px; height: 22px; }
+        #accordion-preview .accordion-arrow { width: 16px; height: 16px; transition: transform 0.4s ease; z-index: 1; }
+        #accordion-preview .accordion-item.active .accordion-arrow { transform: rotate(180deg); }
+        #accordion-preview .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), padding 0.5s ease; }
+        #accordion-preview .accordion-content-inner { padding: 0 25px 20px 25px; font-size: clamp(0.8rem, 2.5vw, 0.9rem); line-height: 1.6; opacity: 0.8; }
+        
+        /* Selection Controls */
+        #selection-controls-preview .control-group { display: flex; flex-direction: column; gap: 15px; }
+        #selection-controls-preview .control-group-title { font-size: 1.2em; font-weight: 700; margin-bottom: 5px; }
+        #selection-controls-preview .futuristic-control { display: inline-flex; align-items: center; cursor: pointer; font-size: 1em; position: relative; }
+        #selection-controls-preview .futuristic-control input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+        #selection-controls-preview .futuristic-control .control-indicator { position: relative; display: inline-block; width: 24px; height: 24px; margin-right: 15px; transition: all 0.3s ease; clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%); }
+        #selection-controls-preview .futuristic-control .control-indicator::before { content: ''; position: absolute; inset: 0; border: 2px solid #2a6a9a; transition: all 0.3s ease; clip-path: inherit; }
+        #selection-controls-preview .futuristic-control .control-indicator::after { content: ''; position: absolute; inset: 6px; background-color: var(--glow-color); transform: scale(0); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); clip-path: inherit; }
+        #selection-controls-preview .futuristic-control:hover .control-indicator::before { border-color: var(--glow-color); }
+        #selection-controls-preview .futuristic-control input:checked + .control-indicator::before { border-color: var(--glow-color); filter: drop-shadow(0 0 5px var(--glow-color)); }
+        #selection-controls-preview .futuristic-control input:checked + .control-indicator::after { transform: scale(1); }
+        #selection-controls-preview .futuristic-checkbox .control-indicator::after { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300e5ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat; background-position: center; inset: -3px; }
+        #selection-controls-preview .futuristic-switch .switch-track { position: relative; width: 60px; height: 30px; background-color: #0f2a47; border: 1px solid #2a6a9a; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); transition: all 0.3s ease; margin-right: 15px; }
+        #selection-controls-preview .futuristic-switch .switch-thumb { position: absolute; top: 4px; left: 5px; width: 22px; height: 22px; background-color: #2a6a9a; clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0 50%); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        #selection-controls-preview .futuristic-switch input:checked + .switch-track { border-color: var(--glow-color); box-shadow: 0 0 8px var(--glow-color); }
+        #selection-controls-preview .futuristic-switch input:checked + .switch-track .switch-thumb { transform: translateX(28px); background-color: var(--glow-color); }
+
+        /* Toast Notifications */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 15px; }
+        #toast-container .toast-alert { --glow-color: #00e5ff; --accent-color: #d9534f; position: relative; background-color: rgba(15, 42, 71, 0.85); backdrop-filter: blur(8px); color: #e6f1ff; padding: 20px 25px; min-width: 380px; max-width: 420px; opacity: 0; transform: translateX(100%); transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); overflow: visible; }
+        #toast-container .toast-alert::before, #toast-container .toast-alert::after { content: ''; position: absolute; background: var(--glow-color); box-shadow: 0 0 3px var(--glow-color), 0 0 8px var(--glow-color); }
+        #toast-container .toast-alert::before { top: 0; left: 18px; right: 48px; height: 2px; clip-path: polygon(0 0, 100% 0, 100% 100%, 2px 100%, 0 calc(100% - 2px)); }
+        #toast-container .toast-alert::after { bottom: 0; left: 0; right: 0; height: 2px; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); }
+        #toast-container .toast-alert .corner-accent { position: absolute; top: 0; left: 0; width: 20px; height: 20px; background-color: var(--accent-color); clip-path: polygon(0 100%, 0 20%, 100% 0, 100% 0, 80% 100%); }
+        #toast-container .toast-alert.show { opacity: 1; transform: translateX(0); }
+        #toast-container .toast-alert.hide { opacity: 0; transform: translateX(120%); }
+        #toast-container .toast-alert.success { --glow-color: #00ff88; }
+        #toast-container .toast-alert.error { --glow-color: #ff4d4d; --accent-color: #ff4d4d; }
+        #toast-container .toast-alert.info { --glow-color: #4da6ff; }
+        #toast-container .toast-alert.warning { --glow-color: #ffc107; --accent-color: #ffc107;}
+        #toast-container .toast-content { display: flex; align-items: center; gap: 15px; position: relative; z-index: 1; }
+        #toast-container .toast-svg-icon { width: 32px; height: 32px; flex-shrink: 0; stroke: var(--glow-color); filter: drop-shadow(0 0 3px var(--glow-color)); }
+        #toast-container .toast-message { flex-grow: 1; }
+        #toast-container .toast-title { font-weight: 700; font-size: 1.1em; margin: 0 0 5px 0; color: var(--glow-color); text-shadow: 0 0 5px var(--glow-color); }
+        #toast-container .toast-description { font-size: 0.9em; opacity: 0.9; margin: 0; }
+        #toast-container .toast-close { position: absolute; top: -1px; right: 0px; width: 50px; height: 35px; background: var(--accent-color); border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; font-family: monospace; clip-path: polygon(25% 0%, 100% 0%, 100% 100%, 0% 100%); transition: background-color 0.3s ease; }
+        #toast-container .toast-close:hover { background-color: #fff; color: #000; }
+        
+        /* Popup Form */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(10, 25, 47, 0.7); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; }
+        .modal-overlay.visible { opacity: 1; visibility: visible; }
+        #popup-form-preview-content .dialog-popup { --glow-color: #00aaff; --accent-color: #d9534f; position: relative; width: 90%; max-width: 550px; background: #0f2a47; border: 2px solid #1c4a7e; padding: 30px 40px; transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); clip-path: polygon(0 25px, 25px 0, calc(100% - 25px) 0, 100% 25px, 100% calc(100% - 60px), calc(100% - 30px) calc(100% - 30px), calc(100% - 80px) 100%, 80px 100%, 30px calc(100% - 30px), 0 calc(100% - 60px)); }
+        .modal-overlay.visible #popup-form-preview-content .dialog-popup { transform: scale(1); }
+        #popup-form-preview-content .dialog-popup::before, #popup-form-preview-content .dialog-popup::after { content: ''; position: absolute; background: var(--glow-color); box-shadow: 0 0 4px var(--glow-color), 0 0 10px var(--glow-color); height: 2px; }
+        #popup-form-preview-content .dialog-popup::before { top: 0; left: 25px; right: 25px; }
+        #popup-form-preview-content .dialog-popup::after { bottom: 0; left: 80px; right: 80px; }
+        #popup-form-preview-content .dialog-header { text-align: left; margin-bottom: 30px; }
+        #popup-form-preview-content .dialog-header h2 { margin: 0 0 10px 0; font-size: clamp(1.5em, 4vw, 2em); color: var(--glow-color); text-shadow: 0 0 8px var(--glow-color); }
+        #popup-form-preview-content .dialog-header p { margin: 0; font-size: clamp(0.8em, 2vw, 0.9em); opacity: 0.8; }
+        #popup-form-preview-content .dialog-close-btn { position: absolute; top: 0; right: 0; width: 45px; height: 45px; background: var(--accent-color); border: none; color: white; font-size: 24px; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% 55%, 55% 100%, 0 100%); transition: background-color 0.3s; }
+        #popup-form-preview-content .dialog-close-btn:hover { background-color: #ff7b77; }
+        #popup-form-preview-content .dialog-form .form-group { margin-bottom: 20px; }
+        #popup-form-preview-content .dialog-form .form-input { width: 100%; background: transparent; border: 1px solid #2a6a9a; color: #e6f1ff; font-family: 'Orbitron', sans-serif; font-size: 1em; padding: 15px 25px; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); transition: border-color 0.3s, box-shadow 0.3s; }
+        #popup-form-preview-content .dialog-form .form-input:focus { outline: none; border-color: var(--glow-color); box-shadow: 0 0 10px -2px var(--glow-color); }
+        #popup-form-preview-content .dialog-footer { display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; }
+        #popup-form-preview-content .dialog-btn { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 1px solid #2a6a9a; color: #88a1b9; font-size: 1em; padding: 12px 25px; cursor: pointer; transition: all 0.3s; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%); }
+        #popup-form-preview-content .dialog-btn:hover { color: #e6f1ff; border-color: var(--glow-color); }
+        #popup-form-preview-content .dialog-btn.primary { background: #1c4a7e; border-color: var(--glow-color); color: #e6f1ff; box-shadow: 0 0 8px -2px var(--glow-color); }
+        
+        /* Tab Switcher */
+        #tab-switcher-preview .tabs-container { width: 100%; max-width: 700px; }
+        #tab-switcher-preview .tabs-nav { display: flex; position: relative; z-index: 2; }
+        #tab-switcher-preview .tab-btn { background: transparent; border: 1px solid #2a6a9a; color: #88a1b9; padding: 15px 30px; cursor: pointer; transition: all 0.3s ease; position: relative; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); margin-right: -14px; border-bottom: none; flex-grow: 1; text-align: center; }
+        #tab-switcher-preview .tab-btn.active { background-color: #0f2a47; color: var(--glow-color); border-color: var(--glow-color); box-shadow: 0 0 10px var(--glow-color); z-index: 3; transform: translateY(1px); }
+        #tab-switcher-preview .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background-color: #0f2a47; }
+        #tab-switcher-preview .tabs-content { position: relative; background-color: #0f2a47; border: 1px solid #2a6a9a; padding: 40px; margin-top: -1px; z-index: 1; min-height: 250px; clip-path: polygon( 0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 40px), calc(100% - 20px) 100%, calc(50% + 50px) 100%, calc(50% + 40px) calc(100% - 15px), calc(50% - 40px) calc(100% - 15px), calc(50% - 50px) 100%, 20px 100%, 0 calc(100% - 40px) ); }
+        #tab-switcher-preview .tabs-content::before { content: ''; position: absolute; inset: -1px; z-index: -1; background: transparent; border: 1px solid var(--glow-color); clip-path: inherit; filter: drop-shadow(0 0 5px var(--glow-color)); opacity: 0; transition: opacity 0.3s ease; }
+        #tab-switcher-preview .tabs-container:has(.tab-btn.active) .tabs-content::before { opacity: 1; }
+        #tab-switcher-preview .tab-pane { display: none; }
+        #tab-switcher-preview .tab-pane.active { display: block; }
+        
+        /* Image Viewer */
+        #image-viewer-preview .gallery-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
+        #image-viewer-preview .gallery-item { cursor: pointer; position: relative; overflow: hidden; border: 1px solid var(--border-color); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        #image-viewer-preview .gallery-item:hover { transform: translateY(-5px); border-color: var(--glow-color); box-shadow: 0 5px 15px rgba(0, 229, 255, 0.4); }
+        #image-viewer-preview .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .image-preview-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(10, 25, 47, 0.85); backdrop-filter: blur(8px); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; }
+        .image-preview-modal.open { opacity: 1; visibility: visible; }
+        .image-preview-modal .preview-content { position: relative; max-width: 90vw; max-height: 90vh; padding: 15px; border: 1px solid var(--border-color); clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .image-preview-modal.open .preview-content { transform: scale(1); }
+        .image-preview-modal .preview-content::before { content: ''; position: absolute; inset: -2px; border: 2px solid var(--glow-color); clip-path: inherit; filter: drop-shadow(0 0 10px var(--glow-color)); z-index: -1; }
+        .image-preview-modal .preview-image { max-width: 100%; max-height: 85vh; display: block; }
+        .image-preview-modal .preview-close-btn { position: absolute; top: -15px; right: -15px; width: 40px; height: 40px; background: var(--glow-color); border: none; color: var(--bg-dark); font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); transition: transform 0.3s ease; }
+        .image-preview-modal .preview-close-btn:hover { transform: rotate(90deg); }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-layout">
+        <button class="menu-toggle" id="menu-toggle">
+            <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg>
+        </button>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <svg class="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 2.5L95.5 26.25V73.75L50 97.5L4.5 73.75V26.25L50 2.5Z" stroke-width="5" stroke="currentColor"/>
+                    <path d="M50 21.25L78.25 37.5V62.5L50 78.75L21.75 62.5V37.5L50 21.25Z" stroke-width="5" stroke="currentColor"/>
+                </svg>
+                <span class="logo-text">Cosmic UI</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active"><a data-target="buttons">Buttons</a></li>
+                    <li><a data-target="inputs">Inputs</a></li>
+                    <li><a data-target="dropdown">Dropdown</a></li>
+                    <li><a data-target="accordion">Accordion</a></li>
+                    <li><a data-target="selection-controls">Selection Controls</a></li>
+                    <li><a data-target="toast-notifications">Notifications</a></li>
+                    <li><a data-target="popup-form">Popup Form</a></li>
+                    <li><a data-target="tab-switcher">Tab Switcher</a></li>
+                    <li><a data-target="image-viewer">Image Viewer</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            
+            <!-- Buttons Pane -->
+            <div id="buttons-pane" class="component-pane active">
+                <h1>Buttons</h1>
+                <div class="preview-section" id="buttons-preview">
+                    <div class="buttons-container">
+                        <button class="btn-futuristic btn-remove">
+                            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            <span class="btn-text">Remove</span>
+                        </button>
+                        <button class="btn-futuristic btn-accept">
+                            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            <span class="btn-text">Accept</span>
+                        </button>
+                        <button class="btn-futuristic btn-loading" id="loginBtn">
+                            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h5a3 3 0 013 3v1"></path></svg>
+                            <svg class="loading-spinner" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity="0.3"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span class="btn-text">Log In</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+
+            <!-- Inputs Pane -->
+            <div id="inputs-pane" class="component-pane">
+                 <h1>Inputs & Textarea</h1>
+                <div class="preview-section" id="inputs-preview">
+                    <div class="form-container">
+                        <div class="form-group">
+                            <label for="email-preview" class="form-label">User Email</label>
+                            <input type="email" id="email-preview" class="futuristic-input" placeholder="Email">
+                        </div>
+                        <div class="form-group">
+                            <label for="message-preview" class="form-label">Message</label>
+                            <textarea id="message-preview" class="futuristic-input futuristic-textarea" placeholder="Type your message here..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+            
+            <!-- Dropdown Pane -->
+            <div id="dropdown-pane" class="component-pane">
+                <h1>Dropdown</h1>
+                <div class="preview-section" id="dropdown-preview">
+                    <div class="dropdown-container">
+                        <div class="dropdown-selected">
+                            <div class="dropdown-label">
+                                <svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                <span class="selected-value">Actions</span>
+                            </div>
+                            <svg class="dropdown-arrow" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                        </div>
+                        <ul class="dropdown-options">
+                            <li data-value="edit"><svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.536l12.232-12.232z"></path></svg>Edit</li>
+                            <li data-value="duplicate"><svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>Duplicate</li>
+                            <li data-value="delete"><svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>Delete</li>
+                            <li data-value="export"><svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>Export...</li>
+                            <div class="accent-dots"><span></span><span></span><span></span></div>
+                        </ul>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+            
+            <!-- Accordion Pane -->
+            <div id="accordion-pane" class="component-pane">
+                <h1>Accordion</h1>
+                <div class="preview-section" id="accordion-preview">
+                    <div class="accordion-container">
+                        <div class="accordion-item active">
+                            <div class="accordion-header">
+                                <div class="accordion-title"><svg class="accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg><span>Product Information</span></div>
+                                <svg class="accordion-arrow" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <div class="accordion-content"><div class="accordion-content-inner">Our flagship product combines cutting-edge technology with sleek design. Built with premium materials, it offers unparalleled performance and reliability.</div></div>
+                        </div>
+                        <div class="accordion-item">
+                            <div class="accordion-header">
+                                <div class="accordion-title"><svg class="accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2.5-1.5L8 17l2.5-1.5L13 16z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16h2l1.5-1.5L23 16v-2l-1.5-1.5L23 11v-2l-1.5-1.5L23 6h-2m-4 10v-2m0-2v-2m0-2V6"></path></svg><span>Shipping Details</span></div>
+                                <svg class="accordion-arrow" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <div class="accordion-content"><div class="accordion-content-inner">We offer worldwide shipping. Standard shipping takes 5-7 business days.</div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+
+            <!-- Selection Controls Pane -->
+            <div id="selection-controls-pane" class="component-pane">
+                 <h1>Selection Controls</h1>
+                <div class="preview-section" id="selection-controls-preview">
+                    <div class="form-container">
+                        <div class="control-group">
+                            <h3 class="control-group-title">Options</h3>
+                            <label class="futuristic-control futuristic-radio"><input type="radio" name="options-preview" checked><span class="control-indicator"></span><span>Apples</span></label>
+                            <label class="futuristic-control futuristic-radio"><input type="radio" name="options-preview"><span class="control-indicator"></span><span>Oranges</span></label>
+                        </div>
+                        <div class="control-group">
+                            <h3 class="control-group-title">Settings</h3>
+                            <label class="futuristic-control futuristic-switch"><input type="checkbox" name="airplane-mode-preview" checked><span class="switch-track"><span class="switch-thumb"></span></span><span>Airplane Mode</span></label>
+                            <label class="futuristic-control futuristic-checkbox"><input type="checkbox" name="terms-preview"><span class="control-indicator"></span><span>Accept terms and conditions</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+
+            <!-- Toast Notifications Pane -->
+            <div id="toast-notifications-pane" class="component-pane">
+                 <h1>Toast Notifications</h1>
+                <div class="preview-section" id="toast-notifications-preview">
+                     <div class="buttons-container">
+                        <button class="btn-futuristic btn-accept" onclick="showToast('success', 'Success!', 'Your changes have been saved.')">Show Success</button>
+                        <button class="btn-futuristic btn-remove" onclick="showToast('error', 'Error!', 'Failed to save changes.')">Show Error</button>
+                        <button class="btn-futuristic btn-info" onclick="showToast('info', 'Info', 'A new software update is available.')">Show Info</button>
+                        <button class="btn-futuristic btn-warning" onclick="showToast('warning', 'Warning', 'Your system memory is running low.')">Show Warning</button>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+            
+            <!-- Popup Form Pane -->
+            <div id="popup-form-pane" class="component-pane">
+                <h1>Popup Form</h1>
+                <div class="preview-section" id="popup-form-preview">
+                    <button class="btn-futuristic btn-loading" onclick="openModal()">Open Form</button>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+            
+            <!-- Tab Switcher Pane -->
+            <div id="tab-switcher-pane" class="component-pane">
+                <h1>Tab Switcher</h1>
+                <div class="preview-section" id="tab-switcher-preview">
+                    <div class="tabs-container">
+                        <div class="tabs-nav">
+                            <button class="tab-btn active" data-tab="tab1-preview">Info</button>
+                            <button class="tab-btn" data-tab="tab2-preview">Specs</button>
+                            <button class="tab-btn" data-tab="tab3-preview">Reviews</button>
+                        </div>
+                        <div class="tabs-content">
+                            <div id="tab1-preview" class="tab-pane active"><h2>Product Info</h2><p>Detailed information about the product.</p></div>
+                            <div id="tab2-preview" class="tab-pane"><h2>Technical Specs</h2><p>All the technical specifications.</p></div>
+                            <div id="tab3-preview" class="tab-pane"><h2>User Reviews</h2><p>What our users are saying.</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+
+            <!-- Image Viewer Pane -->
+            <div id="image-viewer-pane" class="component-pane">
+                <h1>Image Viewer</h1>
+                <div class="preview-section" id="image-viewer-preview">
+                    <div class="gallery-container">
+                        <div class="gallery-item"><img src="https://placehold.co/400x400/0f2a47/00e5ff?text=Image+1" alt="Futuristic Image 1"></div>
+                        <div class="gallery-item"><img src="https://placehold.co/400x400/0f2a47/00e5ff?text=Image+2" alt="Futuristic Image 2"></div>
+                        <div class="gallery-item"><img src="https://placehold.co/400x400/0f2a47/00e5ff?text=Image+3" alt="Futuristic Image 3"></div>
+                    </div>
+                </div>
+                <div class="code-section">
+                    <button class="copy-code-btn">Copy Code</button>
+                    <pre><code class="language-html"></code></pre>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Modals and other fixed elements -->
+    <div id="toast-container"></div>
+    <div class="modal-overlay" id="popup-form-modal">
+        <div id="popup-form-preview-content">
+             <div class="dialog-popup">
+                <button class="dialog-close-btn" onclick="closeModal()">×</button>
+                <div class="dialog-header">
+                    <h2>Edit Profile</h2>
+                    <p>Make changes to your profile here. Click save when you're done.</p>
+                </div>
+                <form class="dialog-form" onsubmit="event.preventDefault(); closeModal();">
+                    <div class="form-group"><input type="email" class="form-input" placeholder="Email" required></div>
+                    <div class="form-group"><input type="password" class="form-input" placeholder="Password" required></div>
+                    <div class="dialog-footer">
+                        <button type="button" class="dialog-btn" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="dialog-btn primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="image-preview-modal" id="image-preview-modal">
+        <div class="preview-content">
+            <img src="" alt="Image Preview" class="preview-image" id="preview-img">
+        </div>
+        <button class="preview-close-btn" id="preview-close">&times;</button>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- MASTER NAVIGATION ---
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelectorAll('.sidebar-nav a');
+            const componentPanes = document.querySelectorAll('.component-pane');
+
+            const switchPane = (targetId) => {
+                // Update sidebar links
+                navLinks.forEach(link => {
+                    link.parentElement.classList.toggle('active', link.dataset.target === targetId);
+                });
+                // Update content panes
+                componentPanes.forEach(pane => {
+                    pane.classList.toggle('active', pane.id === `${targetId}-pane`);
+                });
+                 if (sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                }
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.dataset.target;
+                    if (targetId) {
+                        switchPane(targetId);
+                    }
+                });
+            });
+            
+            if (menuToggle) {
+                menuToggle.addEventListener('click', () => sidebar.classList.toggle('open'));
+            }
+
+            // --- CODE COPYING & DISPLAY ---
+            const codeSections = document.querySelectorAll('.code-section');
+            codeSections.forEach(section => {
+                const copyBtn = section.querySelector('.copy-code-btn');
+                const codeEl = section.querySelector('code');
+                const previewEl = section.previousElementSibling;
+                
+                // Format and display the code
+                const rawHtml = previewEl.innerHTML;
+                const formattedHtml = rawHtml.replace(/</g, '&lt;').replace(/>/g, '&gt;').trim();
+                codeEl.innerHTML = formattedHtml;
+
+                // Copy functionality
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(previewEl.innerHTML.trim()).then(() => {
+                        copyBtn.textContent = 'Copied!';
+                        setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 2000);
+                    }).catch(err => console.error('Failed to copy: ', err));
+                });
+            });
+
+            // --- INITIALIZE ALL COMPONENT SCRIPTS ---
+
+            // Buttons
+            const loginBtn = document.getElementById('loginBtn');
+            if(loginBtn) {
+                const loginBtnText = loginBtn.querySelector('.btn-text');
+                loginBtn.addEventListener('click', () => {
+                    if (loginBtn.classList.contains('loading')) return;
+                    loginBtn.classList.add('loading');
+                    loginBtn.disabled = true;
+                    loginBtnText.textContent = 'Logging In...';
+                    setTimeout(() => {
+                        loginBtn.classList.remove('loading');
+                        loginBtn.disabled = false;
+                        loginBtnText.textContent = 'Log In';
+                    }, 4000);
+                });
+            }
+
+            // Dropdown
+            const dropdownPreview = document.getElementById('dropdown-preview');
+            if(dropdownPreview){
+                const dropdownContainer = dropdownPreview.querySelector('.dropdown-container');
+                dropdownContainer.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    dropdownContainer.classList.toggle('open');
+                });
+                document.addEventListener('click', () => dropdownContainer.classList.remove('open'));
+            }
+            
+            // Accordion
+            const accordionContainer = document.getElementById('accordion-preview')?.querySelector('.accordion-container');
+            if(accordionContainer){
+                const accordionItems = accordionContainer.querySelectorAll('.accordion-item');
+                const initialActiveItem = accordionContainer.querySelector('.accordion-item.active');
+                if (initialActiveItem) {
+                    const content = initialActiveItem.querySelector('.accordion-content');
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                }
+                accordionItems.forEach(item => {
+                    const header = item.querySelector('.accordion-header');
+                    header.addEventListener('click', () => {
+                        const isActive = item.classList.contains('active');
+                        accordionItems.forEach(other => {
+                            other.classList.remove('active');
+                            other.querySelector('.accordion-content').style.maxHeight = '0px';
+                        });
+                        if (!isActive) {
+                            item.classList.add('active');
+                            const content = item.querySelector('.accordion-content');
+                            content.style.maxHeight = content.scrollHeight + 'px';
+                        }
+                    });
+                });
+            }
+            
+            // Tab Switcher
+            const tabsContainer = document.getElementById('tab-switcher-preview')?.querySelector('.tabs-container');
+            if(tabsContainer){
+                const tabButtons = tabsContainer.querySelectorAll('.tab-btn');
+                const tabPanes = tabsContainer.querySelectorAll('.tab-pane');
+                tabsContainer.querySelector('.tabs-nav').addEventListener('click', (event) => {
+                    const clickedButton = event.target.closest('.tab-btn');
+                    if (!clickedButton) return;
+                    tabButtons.forEach(button => button.classList.remove('active'));
+                    tabPanes.forEach(pane => pane.classList.remove('active'));
+                    clickedButton.classList.add('active');
+                    const targetPane = tabsContainer.querySelector(`#${clickedButton.dataset.tab}`);
+                    if(targetPane) targetPane.classList.add('active');
+                });
+            }
+
+            // Image Viewer
+            const imageViewerPreview = document.getElementById('image-viewer-preview');
+            const imageModal = document.getElementById('image-preview-modal');
+            if(imageViewerPreview && imageModal){
+                const galleryItems = imageViewerPreview.querySelectorAll('.gallery-item');
+                const modalImg = imageModal.querySelector('#preview-img');
+                const closeBtn = imageModal.querySelector('#preview-close');
+                
+                galleryItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        modalImg.src = item.querySelector('img').src;
+                        imageModal.classList.add('open');
+                    });
+                });
+                
+                const closeImageModal = () => imageModal.classList.remove('open');
+                closeBtn.addEventListener('click', closeImageModal);
+                imageModal.addEventListener('click', (event) => {
+                    if (event.target === imageModal) closeImageModal();
+                });
+            }
+        });
+
+        // --- GLOBAL FUNCTIONS FOR COMPONENTS ---
+        
+        // Toast Notification
+        function showToast(type = 'info', title = 'Title', message = 'Message here', duration = 5000) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast-alert ${type}`;
+            const successIcon = `<svg class="toast-svg-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 2.5H17.5V17.5H2.5V2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M6 10L9 13L14 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            const otherIcons = { error: '!', info: 'i', warning: '⚠' };
+            const iconHTML = type === 'success' ? successIcon : `<div class="toast-svg-icon" style="text-align:center; font-size: 24px; line-height: 1.2;">${otherIcons[type]}</div>`;
+            toast.innerHTML = `<div class="corner-accent"></div><div class="toast-content">${iconHTML}<div class="toast-message"><p class="toast-title">${title}</p><p class="toast-description">${message}</p></div></div><button class="toast-close">×</button>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            const removeToast = () => {
+                toast.classList.add('hide');
+                toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+            };
+            const autoDismiss = setTimeout(removeToast, duration);
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                clearTimeout(autoDismiss);
+                removeToast();
+            });
+        }
+
+        // Popup Form Modal
+        const popupModal = document.getElementById('popup-form-modal');
+        function openModal() {
+            if (popupModal) popupModal.classList.add('visible');
+        }
+        function closeModal() {
+            if (popupModal) popupModal.classList.remove('visible');
+        }
+        if(popupModal){
+            popupModal.addEventListener('click', function(event) {
+                if (event.target === popupModal) closeModal();
+            });
+        }
+
+    </script>
+</body>
+</html>

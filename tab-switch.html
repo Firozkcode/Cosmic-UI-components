@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Tab Switcher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* * General Body Styling */
+        body {
+            background-color: #0a192f;
+            font-family: 'Orbitron', sans-serif;
+            color: #e6f1ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* * Main Tabs Component Container */
+        .tabs-container {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 20px;
+            --glow-color: #00e5ff;
+        }
+
+        /* * Navigation bar for tab buttons */
+        .tabs-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+            margin-left: 20px;
+            z-index: 2; /* Ensure tabs are above the content pane */
+        }
+
+        /* * Individual Tab Button Styling */
+        .tab-btn {
+            background: transparent;
+            border: 1px solid #2a6a9a;
+            color: #88a1b9;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            padding: 15px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            /* clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); */
+            margin-right: -14px; /* Overlap the tabs */
+            /* border-bottom: none; */
+            flex-grow: 1;
+            transform: skew(-20deg);
+            text-align: center;
+        }
+
+        /* * Active Tab Styling */
+        .tab-btn.active {
+            background-color: #0f2a47;
+            color: var(--glow-color);
+            border-color: var(--glow-color);
+            box-shadow: 0 0 10px var(--glow-color);
+            z-index: 3;
+            transform: skew(-20deg);
+        }
+        
+        .tab-btn.active::after {
+             content: '';
+             position: absolute;
+             bottom: -2px;
+             left: 0;
+             right: 0;
+             height: 2px;
+             background-color: #0f2a47; /* Cover the top border of the content pane */
+        }
+
+        /* * Content Area Styling */
+        .tabs-content {
+            position: relative;
+            background-color: #0f2a47;
+            border: 1px solid #2a6a9a;
+            padding: 40px;
+            margin-top: -1px; /* Connect with the tabs */
+            z-index: 1;
+            min-height: 250px;
+            /* The complex shape of the content pane */
+            clip-path: polygon(
+                0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 
+                100% calc(100% - 40px), 
+                calc(100% - 20px) 100%, 
+                calc(50% + 50px) 100%, calc(50% + 40px) calc(100% - 15px), 
+                calc(50% - 40px) calc(100% - 15px), calc(50% - 50px) 100%,
+                20px 100%, 0 calc(100% - 40px)
+            );
+            transform: skew(-10deg);
+        }
+        
+        /* Add a glowing border effect to the content pane */
+        .tabs-content::before {
+            content: '';
+            position: absolute;
+            inset: -1px; /* Position it just outside the border */
+            z-index: -1;
+            background: transparent;
+            border: 1px solid var(--glow-color);
+            clip-path: inherit; /* Use the same clip-path as the parent */
+            filter: drop-shadow(0 0 5px var(--glow-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        /* Show the glow when a tab is active */
+        .tabs-container:has(.tab-btn.active) .tabs-content::before {
+            opacity: 1;
+        }
+
+        /* * Individual Content Pane Styling */
+        .tab-pane {
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-pane.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-pane ul{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        /* * Responsive Design for smaller screens */
+        @media (max-width: 640px) {
+            body {
+                padding: 15px;
+                align-items: flex-start; /* Align content to the top on mobile */
+            }
+
+            .tabs-container{
+                gap: 0;
+            }
+
+            .tabs-nav {
+                flex-direction: row; /* Stack tabs vertically */
+                gap: 5px; /* Add space between stacked tabs */
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                clip-path: none; /* Simplify tab shape for mobile */
+                margin-right: 0;
+                border-bottom: 1px solid #2a6a9a;
+                border-radius: 4px;
+            }
+
+            .tab-btn.active::after {
+                display: none; /* Hide the pseudo-element used for desktop layout */
+            }
+
+            .tabs-content {
+                margin-top: 20px; /* Add space between tabs and content */
+                clip-path: none; /* Simplify content pane shape */
+                border-radius: 8px; /* Add rounded corners for a cleaner look */
+                padding: 25px;
+                scale: 0.9;
+            }
+            
+            .tabs-content::before {
+                clip-path: none;
+                border-radius: 8px; /* Match the content pane's border-radius */
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="tabs-container">
+        <div class="tabs-nav">
+            <button class="tab-btn" data-tab="tab1">Item one</button>
+            <button class="tab-btn" data-tab="tab2">Item two</button>
+            <button class="tab-btn active" data-tab="tab3">Item three</button>
+        </div>
+        <div class="tabs-content">
+            <div id="tab1" class="tab-pane">
+                <h2>Content for Item One</h2>
+                <p>This is the content panel for the first item. You can place any HTML content here.</p>
+            </div>
+            <div id="tab2" class="tab-pane">
+                <h2>Content for Item Two</h2>
+                <p>This panel shows information related to the second item. It demonstrates the dynamic switching of content.</p>
+            </div>
+            <div id="tab3" class="tab-pane active">
+                <h2>Item three content</h2>
+                <p>This is the active content pane by default. It perfectly aligns with the active tab button above.</p>
+                <ul>
+                    <li>This is the active content pane by default.</li>
+                    <li>This is the active content pane by default.</li>
+                    <li>This is the active content pane by default.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabsContainer = document.querySelector('.tabs-container');
+            
+            if (tabsContainer) {
+                const tabsNav = tabsContainer.querySelector('.tabs-nav');
+                const tabButtons = tabsContainer.querySelectorAll('.tab-btn');
+                const tabPanes = tabsContainer.querySelectorAll('.tab-pane');
+
+                tabsNav.addEventListener('click', (event) => {
+                    const clickedButton = event.target.closest('.tab-btn');
+                    if (!clickedButton) return;
+
+                    // Remove active class from all buttons and panes
+                    tabButtons.forEach(button => button.classList.remove('active'));
+                    tabPanes.forEach(pane => pane.classList.remove('active'));
+
+                    // Add active class to the clicked button
+                    clickedButton.classList.add('active');
+
+                    // Add active class to the corresponding content pane
+                    const targetTabId = clickedButton.dataset.tab;
+                    const targetPane = document.getElementById(targetTabId);
+                    if (targetPane) {
+                        targetPane.classList.add('active');
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

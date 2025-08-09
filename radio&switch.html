@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Selection Controls</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* * General Body Styling */
+        body {
+            background-color: #0a192f;
+            font-family: 'Orbitron', sans-serif;
+            color: #e6f1ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* * Form Container */
+        .form-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            --glow-color: #00e5ff;
+        }
+
+        /* * Base styling for a control group */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .control-group-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #e6f1ff;
+            margin-bottom: 5px;
+        }
+
+        /* * Base styling for custom radio/checkbox */
+        .futuristic-control {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1em;
+            position: relative;
+        }
+
+        /* Hide the default input */
+        .futuristic-control input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        /* Create the custom box for radio/checkbox */
+        .futuristic-control .control-indicator {
+            position: relative;
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+            clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
+        }
+
+        /* Outer border for radio/checkbox */
+        .futuristic-control .control-indicator::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid #2a6a9a;
+            transition: all 0.3s ease;
+            clip-path: inherit;
+        }
+        
+        /* Inner fill/icon for radio/checkbox */
+        .futuristic-control .control-indicator::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            background-color: var(--glow-color);
+            transform: scale(0);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            clip-path: inherit;
+        }
+        
+        /* * Hover State for radio/checkbox */
+        .futuristic-control:hover .control-indicator::before {
+            border-color: var(--glow-color);
+        }
+
+        /* * Checked State for radio/checkbox */
+        .futuristic-control input:checked + .control-indicator::before {
+            border-color: var(--glow-color);
+            filter: drop-shadow(0 0 5px var(--glow-color));
+        }
+
+        .futuristic-control input:checked + .control-indicator::after {
+            transform: scale(1);
+        }
+
+        /* * Checkbox Specifics */
+        .futuristic-checkbox .control-indicator::after {
+            background-color: transparent;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300e5ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            inset: -3px;
+        }
+
+        /* * Switch Specifics */
+        .futuristic-switch .switch-track {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background-color: #0f2a47;
+            border: 1px solid #2a6a9a;
+            clip-path: path("M 0,10 L 0,28 L 60,28 L 60,0 L 11,0 Z");
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .futuristic-switch .switch-thumb {
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            width: 22px;
+            height: 22px;
+            background-color: #2a6a9a;
+            clip-path: path("M 0,5 L 0,19 L 32,19 L 32,0 L 7,0 Z");
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .futuristic-switch input:checked + .switch-track {
+            border-color: var(--glow-color);
+            box-shadow: 0 0 8px var(--glow-color);
+        }
+
+        .futuristic-switch input:checked + .switch-track .switch-thumb {
+            transform: translateX(28px);
+            background-color: var(--glow-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        
+        <div class="control-group">
+            <h3 class="control-group-title">Options</h3>
+            <label class="futuristic-control futuristic-radio">
+                <input type="radio" name="options" checked>
+                <span class="control-indicator"></span>
+                <span>Apples</span>
+            </label>
+            <label class="futuristic-control futuristic-radio">
+                <input type="radio" name="options">
+                <span class="control-indicator"></span>
+                <span>Oranges</span>
+            </label>
+        </div>
+
+        <div class="control-group">
+             <h3 class="control-group-title">Settings</h3>
+             <label class="futuristic-control futuristic-switch">
+                <input type="checkbox" name="airplane-mode" checked>
+                <span class="switch-track">
+                    <span class="switch-thumb"></span>
+                </span>
+                <span>Airplane Mode</span>
+            </label>
+             <label class="futuristic-control futuristic-checkbox">
+                <input type="checkbox" name="terms">
+                <span class="control-indicator"></span>
+                <span>Accept terms and conditions</span>
+            </label>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Dropdown Menu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* * General Body Styling */
+        body {
+            background-color: #0a192f;
+            font-family: 'Orbitron', sans-serif;
+            color: #e6f1ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* * Dropdown Container */
+        .dropdown-container {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            --glow-color: #00e5ff;
+            --accent-color: #d9534f;
+        }
+
+        /* * Dropdown Selected Value Button */
+        .dropdown-selected {
+            background-color: #0f2a47;
+            border: 1px solid #2a6a9a;
+            color: #e6f1ff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%);
+        }
+        
+        /* Double border effect */
+        .dropdown-selected::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            top: 5px;
+            bottom: 5px;
+            border: 1px solid #2a6a9a;
+            clip-path: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .dropdown-container.open .dropdown-selected {
+            border-color: var(--glow-color);
+            box-shadow: 0 0 8px var(--glow-color);
+        }
+        
+        .dropdown-container.open .dropdown-selected::before {
+             border-color: var(--glow-color);
+        }
+        
+        .dropdown-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* * Dropdown Arrow Icon */
+        .dropdown-arrow {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-container.open .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* * Dropdown Options Panel */
+        .dropdown-options {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background-color: #0f2a47;
+            border: 1px solid #2a6a9a;
+            z-index: 10;
+            list-style: none;
+            padding: 10px;
+            margin: 0;
+            
+            /* Animation properties */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+            clip-path: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 25px), calc(100% - 15px) calc(100% - 10px), calc(100% - 45px) calc(100% - 10px), calc(100% - 55px) 100%, 15px 100%, 0 calc(100% - 15px));
+        }
+
+        .dropdown-container.open .dropdown-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            border-color: var(--glow-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* * Individual Dropdown Option */
+        .dropdown-options li {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dropdown-options li:hover {
+            background-color: #1c4a7e;
+            color: var(--glow-color);
+        }
+        
+        .dropdown-icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        /* Accent dots at the bottom */
+        .accent-dots {
+            position: absolute;
+            bottom: 3px;
+            right: 20px;
+            display: flex;
+            gap: 3px;
+        }
+        .accent-dots span {
+            width: 5px;
+            height: 5px;
+            background-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dropdown-container" id="myDropdown">
+        <div class="dropdown-selected">
+            <div class="dropdown-label">
+                 <svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                <span id="selected-value">Actions</span>
+            </div>
+            <svg class="dropdown-arrow" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+        </div>
+        <ul class="dropdown-options">
+            <li data-value="edit">
+                <svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.536l12.232-12.232z"></path></svg>
+                Edit
+            </li>
+            <li data-value="duplicate">
+                <svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                Duplicate
+            </li>
+            <li data-value="delete">
+                <svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                Delete
+            </li>
+            <li data-value="export">
+                <svg class="dropdown-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                Export...
+            </li>
+            <div class="accent-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropdown = document.getElementById('myDropdown');
+            const selected = dropdown.querySelector('.dropdown-selected');
+            const selectedValue = document.getElementById('selected-value');
+            const options = dropdown.querySelectorAll('.dropdown-options li');
+
+            // Toggle dropdown open/close
+            selected.addEventListener('click', (event) => {
+                event.stopPropagation(); // Prevent click from bubbling to document
+                dropdown.classList.toggle('open');
+            });
+
+            // Handle option selection
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    // We don't update the text for an "Actions" menu
+                    // selectedValue.textContent = option.textContent.trim(); 
+                    dropdown.classList.remove('open');
+                    console.log('Selected action:', option.dataset.value);
+                });
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (event) => {
+                if (!dropdown.contains(event.target)) {
+                    dropdown.classList.remove('open');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Dropdown Menu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* * General Body Styling */
+        body {
+            background-color: #0a192f;
+            font-family: 'Orbitron', sans-serif;
+            color: #e6f1ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* * Dropdown Container */
+        .dropdown-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            --glow-color: #00e5ff;
+        }
+
+        /* * Dropdown Selected Value Button */
+        .dropdown-selected {
+            background-color: #0f2a47;
+            border: 1px solid #2a6a9a;
+            color: #e6f1ff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
+        }
+
+        .dropdown-container.open .dropdown-selected {
+            border-color: var(--glow-color);
+            box-shadow: 0 0 8px var(--glow-color);
+        }
+
+        /* * Dropdown Arrow Icon */
+        .dropdown-arrow {
+            width: 12px;
+            height: 12px;
+            border-left: 2px solid var(--glow-color);
+            border-bottom: 2px solid var(--glow-color);
+            transform: rotate(-45deg);
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-container.open .dropdown-arrow {
+            transform: rotate(135deg);
+        }
+
+        /* * Dropdown Options Panel */
+        .dropdown-options {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 100%;
+            background-color: #0f2a47;
+            border: 1px solid #2a6a9a;
+            z-index: 10;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            /* max-height: 250px; */
+            /* overflow-y: auto; */
+            
+            /* Animation properties */
+            opacity: 0;
+            visibility: hidden;
+            transform: scaleY(0.9);
+            transform-origin: top;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+        }
+
+        .dropdown-container.open .dropdown-options {
+            opacity: 1;
+            visibility: visible;
+            transform: scaleY(1);
+            border-color: var(--glow-color);
+        }
+
+        /* * Individual Dropdown Option */
+        .dropdown-options li {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            border-bottom: 1px solid #1c4a7e;
+        }
+        
+        .dropdown-options li:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-options li:hover {
+            background-color: #1c4a7e;
+            color: var(--glow-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dropdown-container" id="myDropdown">
+        <div class="dropdown-selected">
+            <span id="selected-value">Select Option</span>
+            <div class="dropdown-arrow"></div>
+        </div>
+        <ul class="dropdown-options">
+            <li data-value="profile">Profile Settings</li>
+            <li data-value="dashboard">Dashboard</li>
+            <li data-value="notifications">Notifications</li>
+            <li data-value="analytics">Analytics</li>
+            <li data-value="logout">Log Out</li>
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropdown = document.getElementById('myDropdown');
+            const selected = dropdown.querySelector('.dropdown-selected');
+            const selectedValue = document.getElementById('selected-value');
+            const options = dropdown.querySelectorAll('.dropdown-options li');
+
+            // Toggle dropdown open/close
+            selected.addEventListener('click', (event) => {
+                event.stopPropagation(); // Prevent click from bubbling to document
+                dropdown.classList.toggle('open');
+            });
+
+            // Handle option selection
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    selectedValue.textContent = option.textContent;
+                    dropdown.classList.remove('open');
+                    console.log('Selected value:', option.dataset.value);
+                });
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (event) => {
+                if (!dropdown.contains(event.target)) {
+                    dropdown.classList.remove('open');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

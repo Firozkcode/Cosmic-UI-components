@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Buttons</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* * General Body Styling */
+        body {
+            background-color: #0a192f;
+            font-family: 'Orbitron', sans-serif;
+            color: #e6f1ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* * Buttons Container */
+        .buttons-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        /* * Base Button Styling */
+        .btn-futuristic {
+            --btn-color-main: #00e5ff; /* Default color */
+            --btn-color-glow: #00e5ff;
+            
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 15px 30px;
+            font-size: 1em;
+            font-family: 'Orbitron', sans-serif;
+            color: white;
+            background: transparent;
+            transform: skewX(-8deg);
+            border: 1px solid var(--btn-color-main);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            /* clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); */
+        }
+
+        .btn-futuristic::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 10px;
+            right: 10px;
+            height: 4px;
+            background-color: var(--btn-color-main);
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-futuristic .btn-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .btn-futuristic:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+        
+        /* * Remove Button (Danger State) */
+        .btn-remove {
+            --btn-color-main: #ff3c7a;
+            --btn-color-glow: #ff3c7a;
+            background-color: rgba(255, 60, 122, 0.2);
+            box-shadow: 0 0 10px rgba(255, 60, 122, 0.5);
+        }
+
+        /* * Accept Button (Success State) */
+        .btn-accept {
+            --btn-color-main: #00f5a0;
+            --btn-color-glow: #00f5a0;
+            background-color: rgba(0, 245, 160, 0.15);
+        }
+        
+        /* Detached bottom border for Accept button */
+        .btn-accept::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 10px;
+            right: 10px;
+            height: 4px;
+            background-color: var(--btn-color-main);
+            clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-accept:hover::after {
+            transform: translateY(2px);
+            filter: drop-shadow(0 0 5px var(--btn-color-glow));
+        }
+
+        /* * Logging In Button (Loading State) */
+        .btn-loading {
+            --btn-color-main: #00aaff;
+            --btn-color-glow: #00aaff;
+            color: var(--btn-color-main);
+        }
+        
+        /* Inner border for Loading button */
+        .btn-loading::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid var(--btn-color-main);
+            clip-path: inherit;
+        }
+        
+        .btn-loading.loading .btn-text {
+            /* min-width: 150px; */
+            animation: pulse 1.5s infinite;
+        }
+        
+        .btn-loading .loading-spinner {
+            display: none;
+        }
+
+        .btn-loading.loading .loading-spinner {
+            display: block;
+            animation: spin 1s linear infinite;
+        }
+        
+        .btn-loading.loading .btn-icon {
+            display: none;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="buttons-container">
+        
+        <button class="btn-futuristic btn-remove">
+            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            <span class="btn-text">Remove</span>
+        </button>
+
+        <button class="btn-futuristic btn-accept">
+            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span class="btn-text">Accept</span>
+        </button>
+
+        <button class="btn-futuristic btn-loading" id="loginBtn">
+            <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h5a3 3 0 013 3v1"></path></svg>
+            <svg class="loading-spinner" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity="0.3"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <span class="btn-text">Log In</span>
+        </button>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginBtn = document.getElementById('loginBtn');
+            const loginBtnText = loginBtn.querySelector('.btn-text');
+
+            loginBtn.addEventListener('click', () => {
+                // If already loading, do nothing
+                if (loginBtn.classList.contains('loading')) {
+                    return;
+                }
+
+                // Enter loading state
+                loginBtn.classList.add('loading');
+                loginBtn.disabled = true;
+                loginBtnText.textContent = 'Logging In...';
+
+                // Simulate a network request
+                setTimeout(() => {
+                    // Exit loading state
+                    loginBtn.classList.remove('loading');
+                    loginBtn.disabled = false;
+                    loginBtnText.textContent = 'Log In';
+                }, 4000); // Simulate a 4-second login process
+            });
+        });
+    </script>
+
+</body>
+</html>

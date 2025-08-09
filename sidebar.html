@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Sidebar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* * General Body Styling */
+        :root {
+            --glow-color: #00e5ff;
+            --sidebar-width: 260px;
+            --sidebar-bg: #0f2a47;
+            --sidebar-border: #2a6a9a;
+            --text-primary: #e6f1ff;
+            --text-secondary: #88a1b9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a192f;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-primary);
+        }
+        
+        /* Main content area styling */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* * Sidebar Container */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        
+        /* Glowing border effect */
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -2px;
+            height: 100%;
+            width: 3px;
+            background: var(--glow-color);
+            filter: drop-shadow(0 0 3px var(--glow-color)) drop-shadow(0 0 8px var(--glow-color));
+        }
+
+        /* * Sidebar Header (Logo) */
+        .sidebar-header {
+            padding: 0 25px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            stroke: var(--glow-color);
+        }
+
+        .logo-text {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* * Navigation Menu */
+        .sidebar-nav {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        
+        .sidebar-nav ul {
+            list-style: none;
+        }
+        
+        .sidebar-nav li a, .nav-dropdown > a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 1em;
+            position: relative;
+            transition: color 0.3s ease, background-color 0.3s ease;
+        }
+        
+        .sidebar-nav li a:hover, .nav-dropdown > a:hover {
+            color: var(--text-primary);
+        }
+        
+        .sidebar-nav li.active > a {
+            background-color: rgba(0, 229, 255, 0.1);
+            color: var(--glow-color);
+        }
+        
+        /* Active indicator line */
+        .sidebar-nav li.active > a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background-color: var(--glow-color);
+            box-shadow: 0 0 8px var(--glow-color);
+        }
+        
+        .nav-icon {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* * Dropdown Menu */
+        .nav-dropdown > a {
+            justify-content: space-between;
+        }
+
+        .dropdown-arrow {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-dropdown.open > a .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+        
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background-color: rgba(0,0,0,0.2);
+        }
+        
+        .submenu a {
+            padding-left: 62px; /* Indent submenu items */
+        }
+        
+        /* * Hamburger Menu for Mobile */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 101;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--sidebar-border);
+            color: var(--text-primary);
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+        }
+        
+        /* * Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <button class="menu-toggle" id="menu-toggle">
+        <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg>
+    </button>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <svg class="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 2.5L95.5 26.25V73.75L50 97.5L4.5 73.75V26.25L50 2.5Z" stroke-width="5"/>
+                <path d="M50 21.25L78.25 37.5V62.5L50 78.75L21.75 62.5V37.5L50 21.25Z" stroke-width="5"/>
+            </svg>
+            <span class="logo-text">Cosmos</span>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="active">
+                    <a href="#">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 012-2h2a2 2 0 012 2v6m-8-2.5a2.5 2.5 0 115 0 2.5 2.5 0 01-5 0zM19 19v-6a2 2 0 00-2-2h-2a2 2 0 00-2 2v6m-8-2.5a2.5 2.5 0 105 0 2.5 2.5 0 00-5 0z"></path></svg>
+                        <span>Team</span>
+                    </a>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="#">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h4M8 7a2 2 0 012-2h4a2 2 0 012 2v8a2 2 0 01-2 2h-4a2 2 0 01-2-2z"></path></svg>
+                        <span>Projects</span>
+                        <svg class="dropdown-arrow" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="#">Project Orion</a></li>
+                        <li><a href="#">Project Vega</a></li>
+                        <li><a href="#">Project Altair</a></li>
+                    </ul>
+                </li>
+                 <li>
+                    <a href="#">
+                        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <h1>Dashboard</h1>
+        <p>Welcome to the main content area. The sidebar is on the left.</p>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dropdowns = document.querySelectorAll('.nav-dropdown');
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menu-toggle');
+
+            // Handle dropdown toggling
+            dropdowns.forEach(dropdown => {
+                const trigger = dropdown.querySelector('a');
+                trigger.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const submenu = dropdown.querySelector('.submenu');
+                    dropdown.classList.toggle('open');
+                    if (dropdown.classList.contains('open')) {
+                        submenu.style.maxHeight = submenu.scrollHeight + 'px';
+                    } else {
+                        submenu.style.maxHeight = '0px';
+                    }
+                });
+            });
+
+            // Handle mobile menu toggling
+            if (menuToggle && sidebar) {
+                menuToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('open');
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
